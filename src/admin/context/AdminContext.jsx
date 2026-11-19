@@ -1,21 +1,41 @@
-import { createContext, useContext, useState } from "react";
-import {products, ComboProducts} from "../../user/data";
+import { createContext, useContext, useState, useEffect } from "react";
+// import {products, ComboProducts} from "../../user/data";
+
+import { collection, getDocs } from "firebase/firestore";
 
 const AdminContext = createContext(null);
 
-const sampleProducts = [products, ComboProducts];
+// const sampleProducts = [products, ComboProducts];
 
 
 export function AdminProvider({ children }) {
 
     // Load products from localStorage first
-    const [products, setProducts] = useState(() => {
-        const savedProducts = localStorage.getItem("products");
+    // const [products, setProducts] = useState(() => {
+    //     const savedProducts = localStorage.getItem("products");
 
-        return savedProducts
-            ? JSON.parse(savedProducts)
-            : sampleProducts || [];
-    });
+    //     return savedProducts
+    //         ? JSON.parse(savedProducts)
+    //         : sampleProducts || [];
+    // });
+
+    const [products, setProducts] = useState([]);
+
+    useEffect(() => {
+    async function loadProducts() {
+      const snapshot = await getDocs(collection(db, "products"));
+
+      setProducts(
+        snapshot.docs.map((document) => ({
+          id: document.id,
+          ...document.data(),
+        }))
+      );
+    }
+
+    loadProducts();
+
+    }, []);
 
     const [orders, setOrders] = useState([]);
     const [users, setUsers] = useState([]);

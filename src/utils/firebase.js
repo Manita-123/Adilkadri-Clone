@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore"
 import { getAuth } from "firebase/auth";
+import { getStorage } from "firebase/storage";
 
 const apikey = import.meta.env.VITE_FIREBASE_API_KEY;
 
@@ -27,5 +28,9 @@ const app = initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+<<<<<<< HEAD
 
+=======
+export const storage = getStorage(app);
+>>>>>>> a673f66 (Add firestore)
 export default app;

@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
+<<<<<<< HEAD
+=======
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+>>>>>>> a673f66 (Add firestore)
 import {db} from "../utils/firebase"
 import {
   createUserWithEmailAndPassword,
@@ -10,7 +14,10 @@ import {
   updateProfile,
 } from "firebase/auth";
 
+<<<<<<< HEAD
 import { collection, addDoc } from "firebase/firestore";
+=======
+>>>>>>> a673f66 (Add firestore)
 
 
 import { auth } from "../utils/firebase";
@@ -60,32 +67,27 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function signup(formData) {
-    try {
-      setError(null);
+  const userCredential = await createUserWithEmailAndPassword(
+    auth,
+    formData.email,
+    formData.password
+  );
 
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        formData.email,
-        formData.password
-      );
-
-      if (formData.name) {
-        await updateProfile(userCredential.user, {
-          displayName: formData.name,
-        });
-      }
-
-      const nextUser = normalizeUser(userCredential.user);
-      setUser(nextUser);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-      toast.success("Account created successfully!");
-      return nextUser;
-    } catch (err) {
-      setError(err.message);
-      toast.error(err.message);
-      throw err;
-    }
+  if (formData.name) {
+    await updateProfile(userCredential.user, {
+      displayName: formData.name,
+    });
   }
+
+  await setDoc(doc(db, "users", userCredential.user.uid), {
+    name: formData.name || "",
+    email: formData.email,
+    role: "user",
+    createdAt: serverTimestamp(),
+  });
+
+  return normalizeUser(userCredential.user);
+}
 
   async function login(email, password) {
     try {
