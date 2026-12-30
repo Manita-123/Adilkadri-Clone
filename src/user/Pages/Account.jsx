@@ -86,7 +86,6 @@ function Account() {
                                     onClick={() => {
                                         if (item.name === "My Cart") navigate("/cart");
                                         if (item.name === "My Wishlist") navigate("/wishlist");
-                                        if (item.name === "My Orders") navigate("/orders");
                                     }}
                                     className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left text-gray-700 hover:bg-[#F8F5EF] hover:text-[#9B713F] transition"
                                 >

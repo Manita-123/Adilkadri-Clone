@@ -111,13 +111,13 @@ const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
 
   // Logout
   function logout() {
-    setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
-    setError(null);
+  localStorage.removeItem(STORAGE_KEY);
+  setUser(null);
+  setError(null);
+  toast.success("Logged out successfully!");
+}
 
-    toast.warning("Logged out");
-  }
-
+  
   return (
     <AuthContext.Provider
       value={{

@@ -22,7 +22,7 @@ export default function CheckAuth({ loading, user, children }) {
   ) {
     return (
       <Navigate
-        to={isAdmin ? "/admin/dashboard" : "/home"}
+        to={isAdmin ? "/admin/dashboard" : "/"}
         replace
       />
     );
@@ -53,7 +53,7 @@ export default function CheckAuth({ loading, user, children }) {
   if (
     isAuthenticated && 
     isAdmin && 
-    (location.pathname === "/" || location.pathname.startsWith("/home") || isProtectedRoute)
+    (location.pathname === "/" || location.pathname.startsWith("/") || isProtectedRoute)
   ) {
     return <Navigate to="/admin/dashboard" replace />;
   }
