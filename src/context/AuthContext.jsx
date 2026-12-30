@@ -1,119 +1,134 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-<<<<<<< HEAD
-=======
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
->>>>>>> a673f66 (Add firestore)
-import {db} from "../utils/firebase"
-import {
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut,
-  updateProfile,
-} from "firebase/auth";
-
-<<<<<<< HEAD
-import { collection, addDoc } from "firebase/firestore";
-=======
->>>>>>> a673f66 (Add firestore)
-
-
-import { auth } from "../utils/firebase";
-
-
 export const AuthContext = createContext(null);
 
 const STORAGE_KEY = "user_info";
-
-const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || "";
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
-
-const normalizeUser = (firebaseUser) => {
-  if (!firebaseUser) return null;
-
-  const email = firebaseUser.email?.trim().toLowerCase() || "";
-
-  return {
-    id: firebaseUser.uid,
-    name: firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "User",
-    email: firebaseUser.email,
-    phone: firebaseUser.phoneNumber || "",
-    role: email === ADMIN_EMAIL ? "admin" : "user",
-  };
-};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Restore user from localStorage
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      const nextUser = normalizeUser(firebaseUser);
-      setUser(nextUser);
+    const storedUser = localStorage.getItem(STORAGE_KEY);
 
-      if (nextUser) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-      } else {
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch {
         localStorage.removeItem(STORAGE_KEY);
+        setError("Failed to load user");
       }
+    }
 
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
+    setLoading(false);
   }, []);
 
-  async function signup(formData) {
-  const userCredential = await createUserWithEmailAndPassword(
-    auth,
-    formData.email,
-    formData.password
-  );
+  // Signup - frontend only
+  function signup(formData) {
+    setLoading(true);
+    setError(null);
 
-  if (formData.name) {
-    await updateProfile(userCredential.user, {
-      displayName: formData.name,
-    });
-  }
-
-  await setDoc(doc(db, "users", userCredential.user.uid), {
-    name: formData.name || "",
-    email: formData.email,
-    role: "user",
-    createdAt: serverTimestamp(),
-  });
-
-  return normalizeUser(userCredential.user);
-}
-
-  async function login(email, password) {
     try {
-      setError(null);
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const nextUser = normalizeUser(userCredential.user);
+      const userData = {
+        id: Date.now(),
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        role: "user",
+      };
 
-      setUser(nextUser);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-      toast.success("Login successful!");
-      return nextUser;
+      setUser(userData);
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(userData)
+      );
+
+      toast.success("Account created successfully! 👋");
+
+      return userData;
     } catch (err) {
-      setError(err.message);
-      toast.error(err.message);
+      const errorMsg = err.message || "Registration failed";
+
+      setError(errorMsg);
+      toast.error(errorMsg);
+
       throw err;
+    } finally {
+      setLoading(false);
     }
   }
 
-  async function logout() {
-    await signOut(auth);
+  // Login - frontend only
+
+const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL;
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
+
+  function login(email, password) {
+  setLoading(true);
+  setError(null);
+
+  try {
+    let userData;
+
+    if (
+      email === ADMIN_EMAIL &&
+      password === ADMIN_PASSWORD
+    ) {
+      userData = {
+        id: 1,
+        name: "Admin",
+        email: email,
+        role: "admin",
+      };
+    } else {
+      userData = {
+        id: Date.now(),
+        name: email.split("@")[0],
+        email: email,
+        role: "user",
+      };
+    }
+
+    setUser(userData);
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(userData)
+    );
+
+    toast.success("Login successful! 👋");
+
+    return userData;
+
+  } finally {
+    setLoading(false);
+  }
+}
+
+  // Logout
+  function logout() {
     setUser(null);
     localStorage.removeItem(STORAGE_KEY);
+    setError(null);
+
+    toast.warning("Logged out");
   }
 
   return (
-    <AuthContext.Provider value={{ user, signup, login, logout, loading, error }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        signup,
+        logout,
+        loading,
+        error,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -121,6 +136,12 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used inside AuthProvider");
+
+  if (!context) {
+    throw new Error(
+      "useAuth must be used within AuthProvider"
+    );
+  }
+
   return context;
 }

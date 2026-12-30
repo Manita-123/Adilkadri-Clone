@@ -81,12 +81,6 @@ function Navbar() {
                         My Account
                       </p>
 
-                      <p
-                        onClick={() => navigate("/orders")}
-                        className="hover:text-amber-500 hover:underline p-1 cursor-pointer"
-                      >
-                        My Orders
-                      </p>
 
                       <p
                         onClick={() => navigate("/wishlist")}

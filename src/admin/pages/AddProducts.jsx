@@ -1,29 +1,56 @@
-import React, { useState } from "react";
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL,
-} from "firebase/storage";
-import { storage } from "../../utils/firebase";
+import React, { useState } from 'react';
 
 function AddProducts({ onSubmit }) {
+  // 1. Updated properties to exactly match your backend Schema properties
   const [formData, setFormData] = useState({
-    title: "",
-    tag: "⚡ New",
-    category: "ATTAR",
-    price: "",
-    oldPrice: "",
-    discountPct: "0",
-    description: "",
-    stock: "20",
+    title: '',
+    tag: '⚡ New',
+    category: 'ATTAR',
+    price: '',
+    oldPrice: '',
+    discountPct: '0',
+    description: '',
+    stock: '20'
   });
 
+  // Separate states for the actual binary file and its UI preview window
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
 
-  // handleChange and handleFileChange stay here
+  // 2. Dynamic Input Handler with Clean Automatic Discount Computations
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    
+    setFormData((prev) => {
+      const updatedData = { ...prev, [name]: value };
 
-  async function handleSubmit(e) {
+      // Re-calculate the layout discount percentage dynamically when prices alter
+      if (name === 'price' || name === 'oldPrice') {
+        const currentPrice = parseFloat(name === 'price' ? value : prev.price) || 0;
+        const originalPrice = parseFloat(name === 'oldPrice' ? value : prev.oldPrice) || 0;
+
+        if (originalPrice > 0 && originalPrice > currentPrice) {
+          updatedData.discountPct = Math.round(((originalPrice - currentPrice) / originalPrice) * 100).toString();
+        } else {
+          updatedData.discountPct = '0';
+        }
+      }
+
+      return updatedData;
+    });
+  };
+
+  // 3. File upload state converter
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file)); // Generates temporary preview link layout
+    }
+  };
+
+  // 4. Form Pipeline Dispatcher
+  function handleSubmit(e) {
     e.preventDefault();
 
     if (!imageFile) {
@@ -31,35 +58,18 @@ function AddProducts({ onSubmit }) {
       return;
     }
 
-    try {
-      const safeFileName = imageFile.name.replace(
-        /[^a-zA-Z0-9._-]/g,
-        "_"
-      );
+    // Pack the raw values alongside the image object cleanly
+    const finalData = {
+      ...formData,
+      price: parseFloat(formData.price) || 0,
+      oldPrice: parseFloat(formData.oldPrice) || 0,
+      discountPct: parseInt(formData.discountPct) || 0,
+      stock: parseInt(formData.stock) || 20,
+      image: imageFile // 💡 Handed over to your main page parent component for processing
+    };
 
-      const imageRef = ref(
-        storage,
-        `products/${Date.now()}-${safeFileName}`
-      );
-
-      await uploadBytes(imageRef, imageFile);
-      const imageUrl = await getDownloadURL(imageRef);
-
-      const finalData = {
-        ...formData,
-        price: Number(formData.price) || 0,
-        oldPrice: Number(formData.oldPrice) || 0,
-        discountPct: Number(formData.discountPct) || 0,
-        stock: Number(formData.stock) || 20,
-        img: imageUrl,
-      };
-
-      await onSubmit?.(finalData);
-
-      alert("Product uploaded successfully!");
-    } catch (error) {
-      console.error("Product upload failed:", error);
-      alert("Failed to upload product. Please try again.");
+    if (onSubmit) {
+      onSubmit(finalData);
     }
   }
 
