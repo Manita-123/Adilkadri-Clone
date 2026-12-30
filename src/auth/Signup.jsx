@@ -127,7 +127,7 @@ export default function Signup() {
       toast.success("Registration complete!");
 
       // Redirect after success
-      setTimeout(() => navigate("/home"), 1500);
+      setTimeout(() => navigate("/"), 1500);
     } catch (err) {
       console.error("❌ OTP error:", err); // ✅ DEBUG
       setMessage({
