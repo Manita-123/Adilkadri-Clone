@@ -23,7 +23,7 @@ const Cart = () => {
           {(!cart || cart.length === 0) ? (
             <div className="p-8 bg-blue-50 rounded shadow text-center">
               <p className="text-xl mb-9">Your cart is empty.</p>
-              <Link to="/home" className="text-amber-700 border border-amber-800 p-2 font-medium rounded-xl hover:bg-amber-700 hover:text-white">Continue shopping</Link>
+              <Link to="/" className="text-amber-700 border border-amber-800 p-2 font-medium rounded-xl hover:bg-amber-700 hover:text-white">Continue shopping</Link>
             </div>
           ) : (
             <>

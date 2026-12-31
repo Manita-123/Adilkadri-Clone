@@ -29,6 +29,7 @@ function Account() {
     }
 
     const handleLogout = () => {
+      console.log("Logout button clicked");
         logout();
         navigate("/login");
     };

@@ -30,8 +30,8 @@ export default function CheckAuth({ loading, user, children }) {
 
   // Admin pages
   if (location.pathname.startsWith("/admin")) {
-    if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== "admin") return <Navigate to="/unauth-page" replace />;
+    if (!isAuthenticated) return <Navigate to="/login" replace />;
+    if (!isAdmin) return <Navigate to="/unauth-page" replace />;
   }
 
   // User protected pages
@@ -39,7 +39,8 @@ export default function CheckAuth({ loading, user, children }) {
     "/cart",
     "/account",
     "/checkout",
-    "/order",
+    "/wishlist",
+    "/place-order",
   ];
 
   const isProtectedRoute = protectedRoutes.some((route) =>
@@ -50,10 +51,13 @@ export default function CheckAuth({ loading, user, children }) {
     return <Navigate to="/login" replace />;
   }
 
+  // Prevent Admin from accessing User pages
   if (
-    isAuthenticated && 
-    isAdmin && 
-    (location.pathname === "/" || location.pathname.startsWith("/") || isProtectedRoute)
+    isAdmin &&
+    !location.pathname.startsWith("/admin") &&
+    location.pathname !== "/login" &&
+    location.pathname !== "/signup" &&
+    location.pathname !== "/unauth-page"
   ) {
     return <Navigate to="/admin/dashboard" replace />;
   }

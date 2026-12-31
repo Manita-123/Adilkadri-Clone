@@ -37,8 +37,11 @@ export default function Login() {
 
     const userData = login(email, password);
 
-    if (userData.role === "admin") {
+    console.log("Logged in user:", userData);
+console.log("User role:", userData.role);
 
+    if (userData.role === "admin") {
+      console.log("Navigating to admin dashboard");
       navigate("/admin/dashboard");
 
     } else {

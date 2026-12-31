@@ -24,7 +24,7 @@ function Navbar() {
 
   const handleLogout = () => {
     logout(); // ✅ Call logout from context
-    navigate("/home");
+    navigate("/");
   };
 
   return (
